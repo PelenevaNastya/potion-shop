@@ -21,12 +21,51 @@ font_over_large = pygame.font.SysFont("arial", 32, bold=True)
 font_over_medium = pygame.font.SysFont("arial", 24, bold=True)
 font_over_small = pygame.font.SysFont("arial", 18)
 running = True
+game_over = False
+in_menu = True
+paused = False
+
+def reset_game():
+    global score, current_visitor, game_over, paused
+    score = 0
+    cauldron.clear()
+    customer.generate_new_order()
+    current_visitor = random.choice(ui.visitors)
+    game_over = False
+    paused = False
+    
 while running:
     dt = clock.tick(settings.FPS) / 1000.0
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+        # Главное меню
+        if in_menu:
+            menu_action = ui.handle_menu_click(event)
+            if menu_action == "START":
+                reset_game()
+                in_menu = False
+            elif menu_action == "EXIT":
+                running = False
+            continue
+
+        # Включение/выключение паузы по клавише Esc
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and not game_over:
+            paused = not paused
+            continue
+
+        # Кнопки внутри меню паузы
+        if paused:
+            pause_action = ui.handle_pause_click(event)
+            if pause_action == "RESUME":
+                paused = False
+            elif pause_action == "RESTART":
+                reset_game()
+            elif pause_action == "MENU":
+                paused = False
+                in_menu = True
+            continue
 
         # Если игра окончена — ждём нажатия Пробела или клика для рестарта
         if game_over:
@@ -58,6 +97,14 @@ while running:
                 customer.generate_new_order()
                 current_visitor = random.choice(ui.visitors)
             cauldron.clear()
+    # Если открыто главное меню — рисуем только его
+    if in_menu:
+        ui.draw_menu(screen)
+        pygame.display.flip()
+        continue
+
+    # Обновляем таймеры, только пока нет паузы и проигрыша
+    if not paused and not game_over:
 
     # Обновляем таймеры, только пока игра не окончена
     if not game_over:
@@ -94,6 +141,8 @@ while running:
         }
 
     ui.draw_hud(screen, score, cauldron.temperature, order_info)
+    if paused:
+        ui.draw_pause(screen)
 
     # Экран окончания игры при перегреве
     if game_over:
