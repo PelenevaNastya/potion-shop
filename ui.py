@@ -80,6 +80,27 @@ class GameUI:
             pygame.transform.scale(pygame.image.load("assets/visitor_red.png").convert_alpha(), (140, 180)),
             pygame.transform.scale(pygame.image.load("assets/visitor_yellow.png").convert_alpha(), (140, 180)),
         ]
+        # --- ГЛАВНОЕ МЕНЮ (старая хижина) ---
+        self.menu_bg = pygame.transform.scale(
+            pygame.image.load("assets/pixel_cabin_menu_bg.png").convert(),
+            (screen_width, screen_height),
+        )
+        self.img_btn_start = pygame.image.load("assets/pixel_cabin_btn_start.png").convert_alpha()
+        self.img_btn_exit = pygame.image.load("assets/pixel_cabin_btn_exit.png").convert_alpha()
+
+        self.rect_start = self.img_btn_start.get_rect(center=(screen_width // 2, 285))
+        self.rect_exit = self.img_btn_exit.get_rect(center=(screen_width // 2, 380))
+
+        # --- МЕНЮ ПАУЗЫ ---
+        self.pause_panel = pygame.image.load("assets/pixel_pause_panel.png").convert_alpha()
+        self.img_btn_resume = pygame.image.load("assets/pixel_pause_btn_resume.png").convert_alpha()
+        self.img_btn_restart = pygame.image.load("assets/pixel_pause_btn_restart.png").convert_alpha()
+        self.img_btn_to_menu = pygame.image.load("assets/pixel_pause_btn_menu.png").convert_alpha()
+
+        self.rect_panel = self.pause_panel.get_rect(center=(screen_width // 2, screen_height // 2))
+        self.rect_resume = self.img_btn_resume.get_rect(center=(screen_width // 2, 221))
+        self.rect_restart = self.img_btn_restart.get_rect(center=(screen_width // 2, 314))
+        self.rect_to_menu = self.img_btn_to_menu.get_rect(center=(screen_width // 2, 407))
 
     def handle_click(self, event):
         """
@@ -170,3 +191,39 @@ class GameUI:
                 order_data["color"],
                 order_data["time_left"]
             )
+    def handle_menu_click(self, event):
+        """Проверяет клики в главном меню."""
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect_start.collidepoint(event.pos):
+                return "START"
+            if self.rect_exit.collidepoint(event.pos):
+                return "EXIT"
+        return None
+
+    def draw_menu(self, screen):
+        """Отрисовка главного меню."""
+        screen.blit(self.menu_bg, (0, 0))
+        screen.blit(self.img_btn_start, self.rect_start)
+        screen.blit(self.img_btn_exit, self.rect_exit)
+
+    def handle_pause_click(self, event):
+        """Проверяет клики в меню паузы."""
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect_resume.collidepoint(event.pos):
+                return "RESUME"
+            if self.rect_restart.collidepoint(event.pos):
+                return "RESTART"
+            if self.rect_to_menu.collidepoint(event.pos):
+                return "MENU"
+        return None
+
+    def draw_pause(self, screen):
+        """Отрисовка меню паузы поверх затемнённого экрана игры."""
+        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        overlay.fill((15, 8, 4, 155))
+        screen.blit(overlay, (0, 0))
+
+        screen.blit(self.pause_panel, self.rect_panel)
+        screen.blit(self.img_btn_resume, self.rect_resume)
+        screen.blit(self.img_btn_restart, self.rect_restart)
+        screen.blit(self.img_btn_to_menu, self.rect_to_menu)
