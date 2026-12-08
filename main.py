@@ -104,18 +104,15 @@ while running:
         continue
 
     # Обновляем таймеры, только пока нет паузы и проигрыша
-    if not paused and not game_over:
+        if not paused and not game_over:
+            cauldron.update(dt)
 
-    # Обновляем таймеры, только пока игра не окончена
-    if not game_over:
-        cauldron.update(dt)
-        if cauldron.temperature >= settings.MAX_TEMP:
-            game_over = True  # Котёл взорвался — игра окончена!
+            if cauldron.temperature >= settings.MAX_TEMP:
+                game_over = True  # Котёл перегрелся — игра окончена!
 
-        if customer.update(dt):
-            customer.generate_new_order()  # Клиент не дождался
-            current_visitor = random.choice(ui.visitors)
-        
+            if customer.update(dt):
+                customer.generate_new_order()
+                current_visitor = random.choice(ui.visitors)
     # Отрисовка фона лавки
     screen.blit(ui.bg_shop, (0, 0))
 
