@@ -7,7 +7,7 @@ from customer import Customer
 from ui import GameUI
 
 pygame.init()
-screen = pygame.display.set_mode((settings.WIDTH, settings.HEIGHT))
+screen = pygame.display.set_mode((settings.WIDTH, settings.HEIGHT), pygame.SCALED|pygame.RESIZABLE)
 pygame.display.set_caption(settings.TITLE)
 clock = pygame.time.Clock()
 
