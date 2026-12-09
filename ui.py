@@ -41,14 +41,14 @@ class GameUI:
         self.font_medium = pygame.font.SysFont("arial", 20)
 
         # Кнопки трех базовых ингредиентов (снизу слева)
-        self.btn_red = Button(50, 480, 110, 60, "Красный", (200, 45, 45))
-        self.btn_blue = Button(180, 480, 110, 60, "Синий", (45, 90, 200))
-        self.btn_yellow = Button(310, 480, 110, 60, "Желтый", (210, 180, 30), (20, 20, 20))
+        self.btn_red = Button(50, 480, 120, 60, "Красный", (200, 45, 45))
+        self.btn_blue = Button(180, 480, 120, 60, "Синий", (45, 90, 200))
+        self.btn_yellow = Button(310, 480, 120, 60, "Желтый", (210, 180, 30), (20, 20, 20))
 
         # Кнопки действий с котлом (снизу справа)
-        self.btn_stir = Button(480, 480, 130, 60, "Остудить", (70, 160, 180))
-        self.btn_serve = Button(630, 480, 130, 60, "Отдать", (50, 170, 70))
-        self.btn_clear = Button(630, 410, 130, 50, "Вылить", (110, 110, 110))
+        self.btn_stir = Button(480, 480, 140, 60, "Остудить", (70, 160, 180))
+        self.btn_serve = Button(630, 480, 140, 60, "Отдать", (50, 170, 70))
+        self.btn_clear = Button(630, 410, 140, 50, "Вылить", (110, 110, 110))
 
         # Список всех кнопок для удобной отрисовки в цикле
         self.buttons = [
@@ -72,6 +72,18 @@ class GameUI:
             "blue": pygame.transform.scale(pygame.image.load("assets/flask_blue.png").convert_alpha(), (28, 28)),
             "yellow": pygame.transform.scale(pygame.image.load("assets/flask_yellow.png").convert_alpha(), (28, 28)),
         }
+        # Колбы для полки (размер 36x36 — точно как старые цветные квадраты)
+        self.shelf_flasks = {
+            "red": pygame.transform.scale(pygame.image.load("assets/flask_red.png").convert_alpha(), (36, 36)),
+            "blue": pygame.transform.scale(pygame.image.load("assets/flask_blue.png").convert_alpha(), (36, 36)),
+            "yellow": pygame.transform.scale(pygame.image.load("assets/flask_yellow.png").convert_alpha(), (36, 36)),
+        }
+        
+        # Картина на стену лавки
+        self.wall_painting = pygame.transform.scale(
+            pygame.image.load("assets/pixel-art-64x64_8.png").convert_alpha(), (74, 74)
+        )
+
 
         # Спрайты посетителей разных цветов
         self.visitors = [
@@ -162,7 +174,7 @@ class GameUI:
 
     def draw_order_card(self, screen, order_name, target_color, time_left):
         """Отрисовка окна заказа посетителя (сверху по центру)."""
-        card_rect = pygame.Rect(250, 20, 300, 90)
+        card_rect = pygame.Rect(250, 20, 340, 90)
         pygame.draw.rect(screen, (45, 45, 65), card_rect, border_radius=12)
         pygame.draw.rect(screen, (200, 200, 220), card_rect, 2, border_radius=12)
 
@@ -171,7 +183,8 @@ class GameUI:
         pygame.draw.circle(screen, (255, 255, 255), (295, 65), 25, 2)
 
         # Текст заказа и таймер ожидания
-        title_surf = self.font_medium.render(f"Заказ: {order_name}", True, (255, 255, 255))
+        order_font = pygame.font.SysFont("arial", 18, bold=True)
+        title_surf = order_font.render(f"Заказ: {order_name}", True, (255, 255, 255))
         timer_surf = self.font_medium.render(f"Осталось: {int(time_left)} сек", True, (255, 200, 100))
 
         screen.blit(title_surf, (335, 35))
@@ -180,9 +193,9 @@ class GameUI:
     def draw_hud(self, screen, score, temperature, order_data=None):
         """Главная функция отрисовки всего интерфейса за один вызов."""
         # 1. Отрисовка всех кнопок и иконок колб
-        self.btn_red.draw(screen, text_offset_x=14)
-        self.btn_blue.draw(screen, text_offset_x=14)
-        self.btn_yellow.draw(screen, text_offset_x=14)
+        self.btn_red.draw(screen, text_offset_x=11)
+        self.btn_blue.draw(screen, text_offset_x=11)
+        self.btn_yellow.draw(screen, text_offset_x=11)
         self.btn_stir.draw(screen)
         self.btn_serve.draw(screen)
         self.btn_clear.draw(screen)
