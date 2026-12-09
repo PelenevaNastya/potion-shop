@@ -81,6 +81,8 @@ while running:
 
         # Обычное управление во время игры
         action = ui.handle_click(event)
+        if action == "PAUSE":
+            paused = True
         if action == "ADD_RED" and len(cauldron.ingredients) < 3:
             cauldron.add_ingredient("red")
         elif action == "ADD_BLUE" and len(cauldron.ingredients) < 3:
