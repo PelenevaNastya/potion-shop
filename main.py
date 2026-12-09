@@ -121,19 +121,18 @@ while running:
     # Отрисовка фона лавки
     screen.blit(ui.bg_shop, (0, 0))
 
-    # Закрашиваем старые квадратики на полке цветом стены
+    # 1. Полностью закрашиваем все три старых цветных квадрата на полке цветом стены
     wall_color = ui.bg_shop.get_at((55, 90))
-    pygame.draw.rect(screen, wall_color, (62, 74, 142, 36))
+    pygame.draw.rect(screen, wall_color, (62, 72, 215, 38))
 
-    # Ставим текущие баночки (28x28) на полку
-    screen.blit(ui.flasks["red"], (70, 83))
-    screen.blit(ui.flasks["blue"], (120, 83))
-    screen.blit(ui.flasks["yellow"], (170, 83))
+    # 2. Ставим увеличенные колбы (36x36) ровно на места старых квадратов
+    screen.blit(ui.shelf_flasks["red"], (68, 74))
+    screen.blit(ui.shelf_flasks["blue"], (138, 74))
+    screen.blit(ui.shelf_flasks["yellow"], (208, 74))
 
-    # Декоративные баночки из табличек на левой полке
-    screen.blit(ui.flasks["red"], (45, 112))
-    screen.blit(ui.flasks["blue"], (95, 112))
-    screen.blit(ui.flasks["yellow"], (145, 112))
+    # 3. Вешаем картину на пустой участок стены между шкалой жара и котлом
+    screen.blit(ui.wall_painting, (130, 195))
+    
 
     # Посетитель ровно на уровне стола (Y = 225)
     if customer.is_active:
