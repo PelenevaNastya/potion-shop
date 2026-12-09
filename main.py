@@ -96,7 +96,10 @@ while running:
                 score += 10
                 customer.generate_new_order()
                 current_visitor = random.choice(ui.visitors)
-            cauldron.clear()
+                cauldron.reset_ingredients(15)  # Слегка остужаем при успешной сдаче
+            else:
+                cauldron.clear()  # При ошибке зелье выливается полностью
+
     # Если открыто главное меню — рисуем только его
     if in_menu:
         ui.draw_menu(screen)
@@ -116,9 +119,14 @@ while running:
     # Отрисовка фона лавки
     screen.blit(ui.bg_shop, (0, 0))
 
-    # 1. Посетитель за прилавком (сдвинули вправо на X=480, чтобы не прятался за котлом)
+    # Декоративные баночки из табличек на левой полке
+    screen.blit(ui.flasks["red"], (45, 112))
+    screen.blit(ui.flasks["blue"], (95, 112))
+    screen.blit(ui.flasks["yellow"], (145, 112))
+
+    # Посетитель ровно на уровне стола (Y = 225)
     if customer.is_active:
-        screen.blit(current_visitor, (500, 195))
+        screen.blit(current_visitor, (500, 225))
 
     # 2. Сначала рисуем сам котёл (сдвинули чуть левее на X=240)
     screen.blit(ui.img_cauldron, (240, 240))
