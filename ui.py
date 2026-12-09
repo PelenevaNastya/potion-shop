@@ -80,6 +80,13 @@ class GameUI:
             pygame.transform.scale(pygame.image.load("assets/visitor_red.png").convert_alpha(), (140, 180)),
             pygame.transform.scale(pygame.image.load("assets/visitor_yellow.png").convert_alpha(), (140, 180)),
         ]
+        
+        # Иконка паузы (песочные часы) в правом верхнем углу
+        self.img_pause_icon = pygame.transform.scale(
+            pygame.image.load("assets/hourglass_cursor-1.png").convert_alpha(), (46, 46)
+        )
+        self.rect_pause_icon = self.img_pause_icon.get_rect(topright=(screen_width - 18, 18))
+        
         # --- ГЛАВНОЕ МЕНЮ (старая хижина) ---
         self.menu_bg = pygame.transform.scale(
             pygame.image.load("assets/pixel_cabin_menu_bg.png").convert(),
@@ -103,6 +110,9 @@ class GameUI:
         self.rect_to_menu = self.img_btn_to_menu.get_rect(center=(screen_width // 2, 407))
 
     def handle_click(self, event):
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect_pause_icon.collidepoint(event.pos):
+                return "PAUSE"
         """
         Проверяет нажатия на все кнопки и возвращает строковое название действия.
         Разработчик 1 будет использовать эти названия в main.py.
@@ -179,6 +189,8 @@ class GameUI:
         # 2. Отрисовка счета (сверху слева)
         score_surf = self.font_large.render(f"Монеты: {score}", True, (255, 215, 0))
         screen.blit(score_surf, (30, 30))
+
+        screen.blit(self.img_pause_icon, self.rect_pause_icon)
 
         # 3. Отрисовка шкалы температуры
         self.draw_heat_bar(screen, temperature)
