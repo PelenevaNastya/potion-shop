@@ -121,6 +121,15 @@ while running:
     # Отрисовка фона лавки
     screen.blit(ui.bg_shop, (0, 0))
 
+    # Закрашиваем старые квадратики на полке цветом стены
+    wall_color = ui.bg_shop.get_at((55, 90))
+    pygame.draw.rect(screen, wall_color, (62, 74, 142, 36))
+
+    # Ставим текущие баночки (28x28) на полку
+    screen.blit(ui.flasks["red"], (70, 83))
+    screen.blit(ui.flasks["blue"], (120, 83))
+    screen.blit(ui.flasks["yellow"], (170, 83))
+
     # Декоративные баночки из табличек на левой полке
     screen.blit(ui.flasks["red"], (45, 112))
     screen.blit(ui.flasks["blue"], (95, 112))

@@ -9,7 +9,7 @@ class Button:
         self.text_color = text_color
         self.font = pygame.font.SysFont("arial", 20, bold=True)
 
-    def draw(self, screen):
+    def draw(self, screen, text_offset_x=0):
         # Эффект подсветки при наведении курсора мыши
         mouse_pos = pygame.mouse.get_pos()
         if self.rect.collidepoint(mouse_pos):
@@ -23,7 +23,7 @@ class Button:
 
         # Отрисовка текста по центру кнопки
         text_surf = self.font.render(self.text, True, self.text_color)
-        text_rect = text_surf.get_rect(center=self.rect.center)
+        text_rect = text_surf.get_rect(center=(self.rect.centerx + text_offset_x, self.rect.centery))
         screen.blit(text_surf, text_rect)
 
     def is_clicked(self, event):
@@ -180,8 +180,12 @@ class GameUI:
     def draw_hud(self, screen, score, temperature, order_data=None):
         """Главная функция отрисовки всего интерфейса за один вызов."""
         # 1. Отрисовка всех кнопок и иконок колб
-        for btn in self.buttons:
-            btn.draw(screen)
+        self.btn_red.draw(screen, text_offset_x=14)
+        self.btn_blue.draw(screen, text_offset_x=14)
+        self.btn_yellow.draw(screen, text_offset_x=14)
+        self.btn_stir.draw(screen)
+        self.btn_serve.draw(screen)
+        self.btn_clear.draw(screen)
         screen.blit(self.flasks["red"], (self.btn_red.rect.x + 4, self.btn_red.rect.y + 4))
         screen.blit(self.flasks["blue"], (self.btn_blue.rect.x + 4, self.btn_blue.rect.y + 4))
         screen.blit(self.flasks["yellow"], (self.btn_yellow.rect.x + 4, self.btn_yellow.rect.y + 4))
