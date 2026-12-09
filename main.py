@@ -123,7 +123,7 @@ while running:
 
     # 1. Полностью закрашиваем все три старых цветных квадрата на полке цветом стены
     wall_color = ui.bg_shop.get_at((55, 90))
-    pygame.draw.rect(screen, wall_color, (62, 72, 215, 38))
+    pygame.draw.rect(screen, wall_color, (58, 66, 225, 44))
 
     # 2. Ставим увеличенные колбы (36x36) ровно на места старых квадратов
     screen.blit(ui.shelf_flasks["red"], (68, 74))
