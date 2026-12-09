@@ -52,3 +52,12 @@ class Cauldron:
         self.color = settings.GRAY
         self.temperature = settings.START_TEMP
         self.elapsed_time = 0
+        
+    def reset_ingredients(self, cool_amount=15):
+        """Очищает только ингредиенты после выдачи зелья и слегка остужает котёл."""
+        self.ingredients = []
+        self.potion_name = None
+        self.color = settings.GRAY
+        self.elapsed_time = 0
+        self.temperature = max(settings.START_TEMP, self.temperature - cool_amount)
+
