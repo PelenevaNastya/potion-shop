@@ -1,4 +1,5 @@
 import pygame
+import settings
 
 class Button:
     """Универсальный класс для интерактивных кнопок."""
