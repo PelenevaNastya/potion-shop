@@ -17,6 +17,9 @@ class Cauldron:
         # Счётчик времени для нагревания
         self.elapsed_time = 0
 
+        # Стартовый множитель скорости
+        self.heat_multiplier = 1.0
+
     def add_ingredient(self, ingredient):
         # Добавляем ингредиент в список
         self.ingredients.append(ingredient)
@@ -37,7 +40,7 @@ class Cauldron:
 
         while self.elapsed_time >= 1:
             self.temperature = min(
-                self.temperature + settings.TEMP_STEP,
+                self.temperature + settings.TEMP_STEP * self.heat_multiplier,
                 settings.MAX_TEMP
             )
             self.elapsed_time -= 1
@@ -52,6 +55,18 @@ class Cauldron:
         self.color = settings.GRAY
         self.temperature = settings.START_TEMP
         self.elapsed_time = 0
+        
+    def increase_difficulty(self, step=0.15, max_mult=2.5):
+     """Ускоряет нагрев котла после каждого выполненного заказа до предела."""
+     self.heat_multiplier = min(max_mult, self.heat_multiplier + step)
+
+    def reset_ingredients(self, cool_amount=15):
+     """Очищает ингредиенты после сдачи заказа и слегка остужает котёл."""
+     self.ingredients = []
+     self.potion_name = None
+     self.color = settings.GRAY
+     self.elapsed_time = 0
+     self.temperature = max(settings.START_TEMP, self.temperature - cool_amount)
         
     def reset_ingredients(self, cool_amount=15):
         """Очищает только ингредиенты после выдачи зелья и слегка остужает котёл."""
