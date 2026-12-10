@@ -333,7 +333,7 @@ class GameUI:
             screen.blit(c_preview, c_preview.get_rect(center=(400, 265)))
         else:
             desc = "Клиенты ждут дольше!" if item["id"] == "treats" else "Новые зелья и x2 монет!"
-            desc_txt = self.font_small.render(desc, True, (180, 230, 180))
+            desc_txt = self.font_medium.render(desc, True, (180, 230, 180))
             screen.blit(desc_txt, desc_txt.get_rect(center=(400, 265)))
 
         # Определяем надпись и цвет кнопки покупки
