@@ -69,9 +69,9 @@ class GameUI:
 
         # Колбы для кнопок ингредиентов
         self.flasks = {
-            "red": pygame.transform.scale(pygame.image.load("assets/flask_red.png").convert_alpha(), (28, 28)),
-            "blue": pygame.transform.scale(pygame.image.load("assets/flask_blue.png").convert_alpha(), (28, 28)),
-            "yellow": pygame.transform.scale(pygame.image.load("assets/flask_yellow.png").convert_alpha(), (28, 28)),
+            "red": pygame.transform.scale(pygame.image.load("assets/flask_red.png").convert_alpha(), (40, 40)),
+            "blue": pygame.transform.scale(pygame.image.load("assets/flask_blue.png").convert_alpha(), (40, 40)),
+            "yellow": pygame.transform.scale(pygame.image.load("assets/flask_yellow.png").convert_alpha(), (40, 40)),
         }
         # Колбы для полки (размер 36x36 — точно как старые цветные квадраты)
         self.shelf_flasks = {
@@ -310,7 +310,7 @@ class GameUI:
         coins_box = pygame.Rect(580, 25, 195, 48)
         pygame.draw.rect(screen, (45, 30, 20), coins_box, border_radius=10)
         pygame.draw.rect(screen, (210, 175, 110), coins_box, 2, border_radius=10)
-        coins_txt = self.font.render(f"Монеты: {save_data['coins']}", True, (255, 215, 80))
+        coins_txt = self.font_medium.render(f"Монеты: {save_data['coins']}", True, (255, 215, 80))
         screen.blit(coins_txt, coins_txt.get_rect(center=coins_box.center))
 
         # Центральная карточка товара
@@ -319,7 +319,7 @@ class GameUI:
         pygame.draw.rect(screen, (210, 175, 110), card, 3, border_radius=14)
 
         item = settings.SHOP_ITEMS[self.shop_index]
-        name_txt = self.font.render(item["name"], True, (255, 240, 200))
+        name_txt = self.font_medium.render(item["name"], True, (255, 240, 200))
         screen.blit(name_txt, name_txt.get_rect(center=(400, 180)))
 
         # Превью текущего товара по центру карточки
@@ -333,7 +333,7 @@ class GameUI:
             screen.blit(c_preview, c_preview.get_rect(center=(400, 265)))
         else:
             desc = "Клиенты ждут дольше!" if item["id"] == "treats" else "Новые зелья и x2 монет!"
-            desc_txt = self.small_font.render(desc, True, (180, 230, 180))
+            desc_txt = self.font_small.render(desc, True, (180, 230, 180))
             screen.blit(desc_txt, desc_txt.get_rect(center=(400, 265)))
 
         # Определяем надпись и цвет кнопки покупки
