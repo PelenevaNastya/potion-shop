@@ -2,6 +2,7 @@ import random
 import pygame
 import sys
 import settings
+import save_manager
 from cauldron import Cauldron
 from customer import Customer
 from ui import GameUI
@@ -11,10 +12,20 @@ screen = pygame.display.set_mode((settings.WIDTH, settings.HEIGHT), pygame.SCALE
 pygame.display.set_caption(settings.TITLE)
 clock = pygame.time.Clock()
 
+# Загружаем сохранение монет и покупок
+save = save_manager.load_save()
+score = save["coins"]
+
+# Собираем активные рецепты (базовые + сложные, если куплены в магазине)
+active_recipes = settings.RECIPES.copy()
+if save["hard_mode"]:
+    active_recipes.update(settings.HARD_RECIPES)
+
+wait_time = settings.CUSTOMER_WAIT_TIME + (10 if save["has_treats"] else 0)
+
 cauldron = Cauldron()
-customer = Customer(settings.RECIPES, settings.CUSTOMER_WAIT_TIME)
+customer = Customer(active_recipes, wait_time)
 ui = GameUI(settings.WIDTH, settings.HEIGHT)
-score = 0
 current_visitor = random.choice(ui.visitors)
 game_over = False  # Флаг окончания игры при перегреве
 font_over_large = pygame.font.SysFont("arial", 32, bold=True)
@@ -23,12 +34,19 @@ font_over_small = pygame.font.SysFont("arial", 18)
 running = True
 game_over = False
 in_menu = True
+in_shop = False
 paused = False
 
 def reset_game():
-    global score, current_visitor, game_over, paused
-    score = 0
+    global current_visitor, game_over, paused
+    active_recipes = settings.RECIPES.copy()
+    if save["hard_mode"]:
+        active_recipes.update(settings.HARD_RECIPES)
+    customer.recipes = active_recipes
+    customer.patience_time = settings.CUSTOMER_WAIT_TIME + (10 if save["has_treats"] else 0)
+
     cauldron.clear()
+    cauldron.heat_multiplier = 1.0
     customer.generate_new_order()
     current_visitor = random.choice(ui.visitors)
     game_over = False
@@ -46,10 +64,41 @@ while running:
             if menu_action == "START":
                 reset_game()
                 in_menu = False
+            elif menu_action == "SHOP":
+                in_menu = False
+                in_shop = True
             elif menu_action == "EXIT":
                 running = False
             continue
-
+            
+        # Магазин
+        if in_shop:
+            shop_action = ui.handle_shop_click(event)
+            if shop_action == "BACK":
+                in_shop = False
+                in_menu = True
+            elif shop_action == "BUY":
+                item = settings.SHOP_ITEMS[ui.shop_index]
+                if item["id"] in save["unlocked"]:
+                    if item["type"] == "cauldron":
+                        save["equipped_cauldron"] = item["id"]
+                    elif item["type"] == "painting":
+                        save["equipped_painting"] = item["id"]
+                    save_manager.save_data(save)
+                elif save["coins"] >= item["price"]:
+                    save["coins"] -= item["price"]
+                    score = save["coins"]
+                    save["unlocked"].append(item["id"])
+                    if item["type"] == "cauldron":
+                        save["equipped_cauldron"] = item["id"]
+                    elif item["type"] == "painting":
+                        save["equipped_painting"] = item["id"]
+                    elif item["id"] == "treats":
+                        save["has_treats"] = True
+                    elif item["id"] == "hard_mode":
+                        save["hard_mode"] = True
+                    save_manager.save_data(save)
+            continue
         # Включение/выключение паузы по клавише Esc
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE and not game_over:
             paused = not paused
@@ -72,11 +121,7 @@ while running:
             if (event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE) or (
                 event.type == pygame.MOUSEBUTTONDOWN and event.button == 1
             ):
-                score = 0
-                cauldron.clear()
-                customer.generate_new_order()
-                current_visitor = random.choice(ui.visitors)
-                game_over = False
+                reset_game()
             continue
 
         # Обычное управление во время игры
@@ -95,16 +140,26 @@ while running:
             cauldron.clear()
         elif action == "SERVE":
             if customer.check_potion(cauldron.ingredients):
-                score += 10
+                reward = 20 if save["hard_mode"] else 10
+                score += reward
+                save["coins"] = score
+                save_manager.save_data(save)
+
                 customer.generate_new_order()
                 current_visitor = random.choice(ui.visitors)
-                cauldron.reset_ingredients(15)  # Слегка остужаем при успешной сдаче
+                cauldron.increase_difficulty()
+                cauldron.reset_ingredients(15)
             else:
-                cauldron.clear()  # При ошибке зелье выливается полностью
+                cauldron.clear()
 
     # Если открыто главное меню — рисуем только его
     if in_menu:
         ui.draw_menu(screen)
+        pygame.display.flip()
+        continue
+
+    if in_shop:
+        ui.draw_shop(screen, save)
         pygame.display.flip()
         continue
 
@@ -123,23 +178,34 @@ while running:
 
     # 1. Полностью закрашиваем все три старых цветных квадрата на полке цветом стены
     wall_color = ui.bg_shop.get_at((55, 90))
-    pygame.draw.rect(screen, wall_color, (58, 66, 225, 44))
+    pygame.draw.rect(screen, wall_color, (58, 56, 225, 58))
 
     # 2. Ставим увеличенные колбы (36x36) ровно на места старых квадратов
     screen.blit(ui.shelf_flasks["red"], (68, 74))
     screen.blit(ui.shelf_flasks["blue"], (138, 74))
     screen.blit(ui.shelf_flasks["yellow"], (208, 74))
 
-    # 3. Вешаем картину на пустой участок стены между шкалой жара и котлом
-    screen.blit(ui.wall_painting, (130, 195))
+    # 3. Вешаем выбранную картину на стену
+    current_painting = ui.paintings.get(save["equipped_painting"], ui.wall_painting)
+    screen.blit(current_painting, (130, 195))
     
 
     # Посетитель ровно на уровне стола (Y = 225)
     if customer.is_active:
         screen.blit(current_visitor, (500, 225))
 
-    # 2. Сначала рисуем сам котёл (сдвинули чуть левее на X=240)
-    screen.blit(ui.img_cauldron, (240, 240))
+    # Печенье на прилавке (если куплено)
+    if save["has_treats"]:
+        pygame.draw.ellipse(screen, (220, 220, 230), (440, 385, 48, 16))
+        pygame.draw.circle(screen, (180, 110, 50), (458, 388), 6)
+        pygame.draw.circle(screen, (195, 125, 60), (470, 388), 6)
+
+    # Котёл выбранного цвета
+    cauldron_surf = ui.img_cauldron.copy()
+    for item in settings.SHOP_ITEMS:
+        if item["id"] == save["equipped_cauldron"] and item["color"]:
+            cauldron_surf.fill(item["color"], special_flags=pygame.BLEND_RGBA_MULT)
+    screen.blit(cauldron_surf, (240, 240))
 
     # 3. Перекрашиваем спрайт liquid.png в цвет текущего зелья и рисуем поверх котла
     colored_liquid = ui.img_liquid.copy()
