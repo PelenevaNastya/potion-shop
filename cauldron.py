@@ -24,9 +24,9 @@ class Cauldron:
         # Добавляем ингредиент в список
         self.ingredients.append(ingredient)
 
-        # Ищем рецепт по текущему составу котла (1, 2 или 3 ингредиента)
+        # Ищем рецепт сначала в обычных, а затем в сложных рецептах
         recipe_key = tuple(sorted(self.ingredients))
-        recipe = settings.RECIPES.get(recipe_key)
+        recipe = settings.RECIPES.get(recipe_key) or settings.HARD_RECIPES.get(recipe_key)
 
         if recipe:
             self.potion_name = recipe["name"]
