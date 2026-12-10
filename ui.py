@@ -121,6 +121,30 @@ class GameUI:
         self.rect_restart = self.img_btn_restart.get_rect(center=(screen_width // 2, 314))
         self.rect_to_menu = self.img_btn_to_menu.get_rect(center=(screen_width // 2, 407))
 
+        # --- МАГАЗИН ---
+        self.shop_bg = pygame.transform.scale(
+            pygame.image.load("assets/potion_shop.png").convert(), (screen_width, screen_height)
+        )
+
+        # Загружаем все картины на стену в словарь по их id из settings.py
+        self.paintings = {}
+        for item in settings.SHOP_ITEMS:
+            if item["type"] == "painting":
+                img = pygame.image.load(item["file"]).convert_alpha()
+                self.paintings[item["id"]] = pygame.transform.scale(img, (76, 76))
+
+        # Расставляем кнопки главного меню так, чтобы между «Начать» и «Выход» встал «Магазин»
+        self.rect_start = self.img_btn_start.get_rect(center=(screen_width // 2, 245))
+        self.btn_shop_menu = Button(screen_width // 2 - 144, 305, 288, 56, "МАГАЗИН", (160, 110, 45))
+        self.rect_exit = self.img_btn_exit.get_rect(center=(screen_width // 2, 415))
+
+        # Кнопки управления внутри магазина
+        self.btn_shop_prev = Button(170, 285, 60, 60, "<", (90, 60, 40))
+        self.btn_shop_next = Button(570, 285, 60, 60, ">", (90, 60, 40))
+        self.btn_shop_buy = Button(290, 405, 220, 55, "Купить", (50, 165, 70))
+        self.btn_shop_back = Button(25, 25, 130, 48, "Назад", (175, 60, 60))
+        self.shop_index = 0
+
     def handle_click(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect_pause_icon.collidepoint(event.pos):
@@ -221,18 +245,19 @@ class GameUI:
                 order_data["time_left"]
             )
     def handle_menu_click(self, event):
-        """Проверяет клики в главном меню."""
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect_start.collidepoint(event.pos):
                 return "START"
+            if self.btn_shop_menu.rect.collidepoint(event.pos):
+                return "SHOP"
             if self.rect_exit.collidepoint(event.pos):
                 return "EXIT"
         return None
 
     def draw_menu(self, screen):
-        """Отрисовка главного меню."""
         screen.blit(self.menu_bg, (0, 0))
         screen.blit(self.img_btn_start, self.rect_start)
+        self.btn_shop_menu.draw(screen)
         screen.blit(self.img_btn_exit, self.rect_exit)
 
     def handle_pause_click(self, event):
@@ -256,3 +281,77 @@ class GameUI:
         screen.blit(self.img_btn_resume, self.rect_resume)
         screen.blit(self.img_btn_restart, self.rect_restart)
         screen.blit(self.img_btn_to_menu, self.rect_to_menu)
+
+    def handle_shop_click(self, event):
+        """Обрабатывает нажатия кнопок в магазине."""
+        if self.btn_shop_back.is_clicked(event):
+            return "BACK"
+        if self.btn_shop_prev.is_clicked(event):
+            self.shop_index = (self.shop_index - 1) % len(settings.SHOP_ITEMS)
+        if self.btn_shop_next.is_clicked(event):
+            self.shop_index = (self.shop_index + 1) % len(settings.SHOP_ITEMS)
+        if self.btn_shop_buy.is_clicked(event):
+            return "BUY"
+        return None
+
+    def draw_shop(self, screen, save_data):
+        """Отрисовывает витрину магазина с товарами."""
+        screen.blit(self.shop_bg, (0, 0))
+        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        overlay.fill((20, 12, 8, 125))
+        screen.blit(overlay, (0, 0))
+
+        self.btn_shop_back.draw(screen)
+        self.btn_shop_prev.draw(screen)
+        self.btn_shop_next.draw(screen)
+
+        # Баланс монет в правом верхнем углу
+        coins_box = pygame.Rect(580, 25, 195, 48)
+        pygame.draw.rect(screen, (45, 30, 20), coins_box, border_radius=10)
+        pygame.draw.rect(screen, (210, 175, 110), coins_box, 2, border_radius=10)
+        coins_txt = self.font.render(f"Монеты: {save_data['coins']}", True, (255, 215, 80))
+        screen.blit(coins_txt, coins_txt.get_rect(center=coins_box.center))
+
+        # Центральная карточка товара
+        card = pygame.Rect(245, 145, 310, 240)
+        pygame.draw.rect(screen, (45, 30, 20), card, border_radius=14)
+        pygame.draw.rect(screen, (210, 175, 110), card, 3, border_radius=14)
+
+        item = settings.SHOP_ITEMS[self.shop_index]
+        name_txt = self.font.render(item["name"], True, (255, 240, 200))
+        screen.blit(name_txt, name_txt.get_rect(center=(400, 180)))
+
+        # Превью текущего товара по центру карточки
+        if item["type"] == "painting":
+            preview = pygame.transform.scale(self.paintings[item["id"]], (110, 110))
+            screen.blit(preview, preview.get_rect(center=(400, 265)))
+        elif item["type"] == "cauldron":
+            c_preview = pygame.transform.scale(self.img_cauldron, (120, 110))
+            if item["color"]:
+                c_preview.fill(item["color"], special_flags=pygame.BLEND_RGBA_MULT)
+            screen.blit(c_preview, c_preview.get_rect(center=(400, 265)))
+        else:
+            desc = "Клиенты ждут дольше!" if item["id"] == "treats" else "Новые зелья и x2 монет!"
+            desc_txt = self.small_font.render(desc, True, (180, 230, 180))
+            screen.blit(desc_txt, desc_txt.get_rect(center=(400, 265)))
+
+        # Определяем надпись и цвет кнопки покупки
+        is_unlocked = item["id"] in save_data["unlocked"]
+        is_equipped = (
+            save_data["equipped_cauldron"] == item["id"]
+            or save_data["equipped_painting"] == item["id"]
+            or (item["id"] == "treats" and save_data["has_treats"])
+            or (item["id"] == "hard_mode" and save_data["hard_mode"])
+        )
+
+        if is_equipped:
+            self.btn_shop_buy.text = "Выбрано"
+            self.btn_shop_buy.color = (90, 90, 100)
+        elif is_unlocked:
+            self.btn_shop_buy.text = "Выбрать"
+            self.btn_shop_buy.color = (60, 140, 190)
+        else:
+            self.btn_shop_buy.text = f"Купить ({item['price']})"
+            self.btn_shop_buy.color = (50, 165, 70) if save_data["coins"] >= item["price"] else (130, 55, 55)
+
+        self.btn_shop_buy.draw(screen)
