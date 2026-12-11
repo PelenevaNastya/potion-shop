@@ -69,9 +69,9 @@ class GameUI:
 
         # Колбы для кнопок ингредиентов
         self.flasks = {
-            "red": pygame.transform.scale(pygame.image.load("assets/flask_red.png").convert_alpha(), (40, 40)),
-            "blue": pygame.transform.scale(pygame.image.load("assets/flask_blue.png").convert_alpha(), (40, 40)),
-            "yellow": pygame.transform.scale(pygame.image.load("assets/flask_yellow.png").convert_alpha(), (40, 40)),
+            "red": pygame.transform.scale(pygame.image.load("assets/flask_red.png").convert_alpha(), (26, 26)),
+            "blue": pygame.transform.scale(pygame.image.load("assets/flask_blue.png").convert_alpha(), (26, 26)),
+            "yellow": pygame.transform.scale(pygame.image.load("assets/flask_yellow.png").convert_alpha(), (26, 26)),
         }
         # Колбы для полки (размер 36x36 — точно как старые цветные квадраты)
         self.shelf_flasks = {
