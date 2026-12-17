@@ -36,9 +36,10 @@ game_over = False
 in_menu = True
 in_shop = False
 paused = False
+book_open = False
 
 def reset_game():
-    global current_visitor, game_over, paused
+    global current_visitor, game_over, paused, book_open
     active_recipes = settings.RECIPES.copy()
     if save["hard_mode"]:
         active_recipes.update(settings.HARD_RECIPES)
@@ -51,6 +52,7 @@ def reset_game():
     current_visitor = random.choice(ui.visitors)
     game_over = False
     paused = False
+    book_open = False
     
 while running:
     dt = clock.tick(settings.FPS) / 1000.0
@@ -120,6 +122,15 @@ while running:
                 in_menu = True
             continue
 
+        # Если открыта книга рецептов
+        if book_open:
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                book_open = False
+                continue
+            if ui.handle_book_click(event, save["hard_mode"]) == "CLOSE_BOOK":
+                book_open = False
+            continue
+
         # Если игра окончена — ждём нажатия Пробела или клика для рестарта
         if game_over:
             if (event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE) or (
@@ -160,6 +171,9 @@ while running:
                 cauldron.reset_ingredients(15)
             else:
                 cauldron.clear()
+        elif action == "OPEN_BOOK":
+            ui.book_page = 0
+            book_open = True
 
     # Если открыто главное меню — рисуем только его
     if in_menu:
@@ -173,7 +187,7 @@ while running:
         continue
 
     # Обновляем таймеры, только пока нет паузы и проигрыша
-    if not paused and not game_over:
+    if not paused and not game_over and not book_open:
         cauldron.update(dt)
 
         if cauldron.temperature >= settings.MAX_TEMP:
@@ -230,6 +244,9 @@ while running:
     ui.draw_hud(screen, score, cauldron.temperature, order_info)
     if paused:
         ui.draw_pause(screen)
+
+    if book_open:
+        ui.draw_recipe_book(screen, save["hard_mode"])
 
     # Экран окончания игры при перегреве
     if game_over:
