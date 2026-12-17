@@ -8,7 +8,7 @@ DEFAULT_DATA = {
     "unlocked": ["cauldron_default", "painting_default"],
     "equipped_cauldron": "cauldron_default",
     "equipped_painting": "painting_default",
-    "has_treats": False,
+    "treats_count": 0,
     "hard_mode": False,
 }
 
@@ -19,6 +19,9 @@ def load_save():
     try:
         with open(SAVE_FILE, "r", encoding="utf-8") as f:
             data = json.load(f)
+            # Перенос старого сохранения, если печенье уже было куплено
+            if data.get("has_treats") and "treats_count" not in data:
+                data["treats_count"] = 3
             for key, val in DEFAULT_DATA.items():
                 if key not in data:
                     data[key] = val
