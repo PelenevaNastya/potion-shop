@@ -128,6 +128,28 @@ class GameUI:
             pygame.image.load("assets/hourglass_cursor-1.png").convert_alpha(), (46, 46)
         )
         self.rect_pause_icon = self.img_pause_icon.get_rect(topright=(screen_width - 18, 18))
+
+        # Иконка книжки рецептов (слева от кнопки паузы)
+        self.img_book_icon = pygame.transform.scale(
+            pygame.image.load("assets/book_icon.png").convert_alpha(), (46, 46)
+        )
+        self.rect_book_icon = self.img_book_icon.get_rect(topright=(self.rect_pause_icon.left - 12, 18))
+
+        # Загружаем нарисованные страницы (базовые и для сложного режима)
+        self.book_size = (680, 445)
+        self.base_book_pages = [
+            pygame.transform.scale(pygame.image.load("assets/book_page_1.png").convert_alpha(), self.book_size),
+            pygame.transform.scale(pygame.image.load("assets/book_page_2.png").convert_alpha(), self.book_size),
+        ]
+        self.hard_book_pages = [
+            pygame.transform.scale(pygame.image.load("assets/book_hard_1.png").convert_alpha(), self.book_size),
+        ]
+
+        # Кнопки листания и закрытия книги
+        self.btn_book_close = Button(screen_width // 2 - 70, 505, 140, 44, "Закрыть", (165, 55, 55))
+        self.btn_book_prev = Button(120, 505, 95, 44, "< Назад", (110, 72, 42))
+        self.btn_book_next = Button(screen_width - 215, 505, 95, 44, "Далее >", (110, 72, 42))
+        self.book_page = 0
         
         # --- ГЛАВНОЕ МЕНЮ (старая хижина) ---
         self.menu_bg = pygame.transform.scale(
@@ -176,6 +198,13 @@ class GameUI:
         self.shop_index = 0
 
     def handle_click(self, event):
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect_pause_icon.collidepoint(event.pos):
+                return "PAUSE"
+            if self.rect_book_icon.collidepoint(event.pos):
+                return "OPEN_BOOK"
+                
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect_pause_icon.collidepoint(event.pos):
                 return "PAUSE"
@@ -264,6 +293,8 @@ class GameUI:
         screen.blit(score_surf, (30, 30))
 
         screen.blit(self.img_pause_icon, self.rect_pause_icon)
+
+        screen.blit(self.img_book_icon, self.rect_book_icon)
 
         # 3. Отрисовка шкалы температуры
         self.draw_heat_bar(screen, temperature)
@@ -399,3 +430,38 @@ class GameUI:
             self.btn_shop_buy.base_color = (50, 165, 70) if save_data["coins"] >= item["price"] else (130, 55, 55)
 
         self.btn_shop_buy.draw(screen)
+        
+    def _get_active_book_pages(self, has_hard_mode):
+        """Собирает список доступных страниц (базовые + сложные, если куплены)."""
+        pages = list(self.base_book_pages)
+        if has_hard_mode:
+            pages.extend(self.hard_book_pages)
+        return pages
+
+    def handle_book_click(self, event, has_hard_mode=False):
+        """Обрабатывает клики внутри открытой книги рецептов."""
+        if self.btn_book_close.is_clicked(event):
+            return "CLOSE_BOOK"
+
+        pages = self._get_active_book_pages(has_hard_mode)
+        if self.btn_book_prev.is_clicked(event) and self.book_page > 0:
+            self.book_page -= 1
+        if self.btn_book_next.is_clicked(event) and self.book_page < len(pages) - 1:
+            self.book_page += 1
+        return None
+
+    def draw_recipe_book(self, screen, has_hard_mode=False):
+        """Отрисовывает открытую страницу книги рецептов поверх экрана."""
+        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        overlay.fill((15, 8, 4, 170))
+        screen.blit(overlay, (0, 0))
+
+        pages = self._get_active_book_pages(has_hard_mode)
+        self.book_page = min(self.book_page, len(pages) - 1)
+        screen.blit(pages[self.book_page], (60, 45))
+
+        self.btn_book_close.draw(screen)
+        if self.book_page > 0:
+            self.btn_book_prev.draw(screen)
+        if self.book_page < len(pages) - 1:
+            self.btn_book_next.draw(screen)
