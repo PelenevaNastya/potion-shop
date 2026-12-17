@@ -85,8 +85,9 @@ SHOP_ITEMS = [
     {"id": "cauldron_ruby", "name": "Котёл: Рубиновый", "price": 7200, "type": "cauldron", "color": (245, 90, 110)},
 
     # Игровые улучшения и усложнения
-    {"id": "treats", "name": "Печенье (+10 сек)", "price": 5000, "type": "upgrade"},
+    {"id": "treats", "name": "Печенье (+10 сек)", "price": 50, "type": "consumable"},
     {"id": "hard_mode", "name": "Сложные заказы (x2)", "price": 1000, "type": "upgrade"},
+
 ]
 
 # Сложные рецепты (открываются при покупке усложнения)

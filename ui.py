@@ -34,12 +34,41 @@ class Button:
         return False
 
 class GameUI:
+    def draw_treats_plate(self, screen, treats_count):
+        """Рисует тарелку на прилавке и столько печенек, сколько осталось."""
+        # Тарелка (всегда на столе, чтобы игрок видел, куда докупать)
+        pygame.draw.ellipse(screen, (160, 160, 175), (438, 386, 52, 16))
+        pygame.draw.ellipse(screen, (225, 225, 238), (440, 384, 48, 14))
+
+        # Координаты до 5 печенек горкой на тарелке
+        cookie_positions = [
+            (453, 387),
+            (465, 387),
+            (476, 387),
+            (459, 381),
+            (470, 381),
+        ]
+        for i in range(min(treats_count, len(cookie_positions))):
+            cx, cy = cookie_positions[i]
+            pygame.draw.circle(screen, (110, 60, 25), (cx, cy), 6)   # Тёмный контур
+            pygame.draw.circle(screen, (195, 130, 65), (cx, cy), 5)  # Само печенье
+            pygame.draw.circle(screen, (90, 45, 20), (cx - 2, cy - 1), 1)  # Шоколадная крошка
+            pygame.draw.circle(screen, (90, 45, 20), (cx + 2, cy + 1), 1)
+
+        # Маленький счётчик над тарелкой, если печенье есть
+        if treats_count > 0:
+            cnt_txt = self.font_medium.render(f"x{treats_count}", True, (255, 235, 170))
+            screen.blit(cnt_txt, (454, 355))
+            
     """Главный класс интерфейса игры 'Лавка зелий'."""
     def __init__(self, screen_width=800, screen_height=600):
         self.width = screen_width
         self.height = screen_height
         self.font_large = pygame.font.SysFont("arial", 28, bold=True)
         self.font_medium = pygame.font.SysFont("arial", 20)
+
+        # Зона клика по тарелке с печеньем на прилавке
+        self.rect_treats = pygame.Rect(435, 370, 58, 32)
 
         # Кнопки трех базовых ингредиентов (снизу слева)
         self.btn_red = Button(50, 480, 120, 60, "Красный", (200, 45, 45))
@@ -150,6 +179,8 @@ class GameUI:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect_pause_icon.collidepoint(event.pos):
                 return "PAUSE"
+            if self.rect_treats.collidepoint(event.pos):
+                return "GIVE_TREAT"
         """
         Проверяет нажатия на все кнопки и возвращает строковое название действия.
         Разработчик 1 будет использовать эти названия в main.py.
@@ -332,7 +363,12 @@ class GameUI:
                 c_preview.fill(item["color"], special_flags=pygame.BLEND_RGBA_MULT)
             screen.blit(c_preview, c_preview.get_rect(center=(400, 265)))
         else:
-            desc = "Клиенты ждут дольше!" if item["id"] == "treats" else "Новые зелья и x2 монет!"
+            # Внутри draw_shop в блоке else (описание товара):
+            if item["id"] == "treats":
+                count = save_data.get("treats_count", 0)
+                desc = f"+10 сек гостю (В тарелке: {count}/5)"
+            else:
+                desc = "Новые зелья и x2 монет!"
             desc_txt = self.font_medium.render(desc, True, (180, 230, 180))
             screen.blit(desc_txt, desc_txt.get_rect(center=(400, 265)))
 
@@ -341,18 +377,25 @@ class GameUI:
         is_equipped = (
             save_data["equipped_cauldron"] == item["id"]
             or save_data["equipped_painting"] == item["id"]
-            or (item["id"] == "treats" and save_data["has_treats"])
             or (item["id"] == "hard_mode" and save_data["hard_mode"])
         )
 
-        if is_equipped:
+        if item["id"] == "treats":
+            count = save_data.get("treats_count", 0)
+            if count >= 5:
+                self.btn_shop_buy.text = "Максимум (5/5)"
+                self.btn_shop_buy.base_color = (90, 90, 100)
+            else:
+                self.btn_shop_buy.text = f"Купить ({item['price']})"
+                self.btn_shop_buy.base_color = (50, 165, 70) if save_data["coins"] >= item["price"] else (130, 55, 55)
+        elif is_equipped:
             self.btn_shop_buy.text = "Выбрано"
-            self.btn_shop_buy.color = (90, 90, 100)
+            self.btn_shop_buy.base_color = (90, 90, 100)
         elif is_unlocked:
             self.btn_shop_buy.text = "Выбрать"
-            self.btn_shop_buy.color = (60, 140, 190)
+            self.btn_shop_buy.base_color = (60, 140, 190)
         else:
             self.btn_shop_buy.text = f"Купить ({item['price']})"
-            self.btn_shop_buy.color = (50, 165, 70) if save_data["coins"] >= item["price"] else (130, 55, 55)
+            self.btn_shop_buy.base_color = (50, 165, 70) if save_data["coins"] >= item["price"] else (130, 55, 55)
 
         self.btn_shop_buy.draw(screen)

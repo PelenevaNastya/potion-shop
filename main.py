@@ -21,7 +21,7 @@ active_recipes = settings.RECIPES.copy()
 if save["hard_mode"]:
     active_recipes.update(settings.HARD_RECIPES)
 
-wait_time = settings.CUSTOMER_WAIT_TIME + (10 if save["has_treats"] else 0)
+wait_time = settings.CUSTOMER_WAIT_TIME
 
 cauldron = Cauldron()
 customer = Customer(active_recipes, wait_time)
@@ -43,7 +43,7 @@ def reset_game():
     if save["hard_mode"]:
         active_recipes.update(settings.HARD_RECIPES)
     customer.recipes = active_recipes
-    customer.patience_time = settings.CUSTOMER_WAIT_TIME + (10 if save["has_treats"] else 0)
+    customer.max_patience = settings.CUSTOMER_WAIT_TIME
 
     cauldron.clear()
     cauldron.heat_multiplier = 1.0
@@ -79,7 +79,13 @@ while running:
                 in_menu = True
             elif shop_action == "BUY":
                 item = settings.SHOP_ITEMS[ui.shop_index]
-                if item["id"] in save["unlocked"]:
+                if item["id"] == "treats":
+                    if save["treats_count"] < 5 and save["coins"] >= item["price"]:
+                        save["coins"] -= item["price"]
+                        score = save["coins"]
+                        save["treats_count"] += 1
+                        save_manager.save_data(save)
+                elif item["id"] in save["unlocked"]:
                     if item["type"] == "cauldron":
                         save["equipped_cauldron"] = item["id"]
                     elif item["type"] == "painting":
@@ -93,8 +99,6 @@ while running:
                         save["equipped_cauldron"] = item["id"]
                     elif item["type"] == "painting":
                         save["equipped_painting"] = item["id"]
-                    elif item["id"] == "treats":
-                        save["has_treats"] = True
                     elif item["id"] == "hard_mode":
                         save["hard_mode"] = True
                     save_manager.save_data(save)
@@ -138,6 +142,11 @@ while running:
             cauldron.cool()
         elif action == "CLEAR":
             cauldron.clear()
+        elif action == "GIVE_TREAT":
+            if customer.is_active and save["treats_count"] > 0:
+                save["treats_count"] -= 1
+                customer.current_patience += 10
+                save_manager.save_data(save)
         elif action == "SERVE":
             if customer.check_potion(cauldron.ingredients):
                 reward = 20 if save["hard_mode"] else 10
@@ -194,11 +203,8 @@ while running:
     if customer.is_active:
         screen.blit(current_visitor, (500, 225))
 
-    # Печенье на прилавке (если куплено)
-    if save["has_treats"]:
-        pygame.draw.ellipse(screen, (220, 220, 230), (440, 385, 48, 16))
-        pygame.draw.circle(screen, (180, 110, 50), (458, 388), 6)
-        pygame.draw.circle(screen, (195, 125, 60), (470, 388), 6)
+    # Тарелка с печеньем на прилавке
+    ui.draw_treats_plate(screen, save["treats_count"])
 
     # Котёл выбранного цвета
     cauldron_surf = ui.img_cauldron.copy()
