@@ -186,10 +186,15 @@ class GameUI:
                 self.paintings[item["id"]] = pygame.transform.scale(img, (76, 76))
 
         # Расставляем кнопки главного меню так, чтобы между «Начать» и «Выход» встал «Магазин»
+        btn_size = self.img_btn_start.get_size()
+        self.img_btn_shop = pygame.transform.scale(
+            pygame.image.load("assets/pixel_cabin_btn_shop-v2.png").convert_alpha(),
+            btn_size
+        )
         self.rect_start = self.img_btn_start.get_rect(center=(screen_width // 2, 245))
-        self.btn_shop_menu = Button(screen_width // 2 - 144, 305, 288, 56, "МАГАЗИН", (160, 110, 45))
+        self.rect_shop = self.img_btn_shop.get_rect(center=(screen_width // 2, 330))
         self.rect_exit = self.img_btn_exit.get_rect(center=(screen_width // 2, 415))
-
+        
         # Кнопки управления внутри магазина
         self.btn_shop_prev = Button(170, 285, 60, 60, "<", (90, 60, 40))
         self.btn_shop_next = Button(570, 285, 60, 60, ">", (90, 60, 40))
@@ -311,7 +316,7 @@ class GameUI:
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.rect_start.collidepoint(event.pos):
                 return "START"
-            if self.btn_shop_menu.rect.collidepoint(event.pos):
+            if self.rect_shop.collidepoint(event.pos):
                 return "SHOP"
             if self.rect_exit.collidepoint(event.pos):
                 return "EXIT"
@@ -320,7 +325,7 @@ class GameUI:
     def draw_menu(self, screen):
         screen.blit(self.menu_bg, (0, 0))
         screen.blit(self.img_btn_start, self.rect_start)
-        self.btn_shop_menu.draw(screen)
+        screen.blit(self.img_btn_shop, self.rect_shop)
         screen.blit(self.img_btn_exit, self.rect_exit)
 
     def handle_pause_click(self, event):
