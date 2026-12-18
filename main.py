@@ -210,7 +210,7 @@ while running:
 
     # 3. Вешаем выбранную картину на стену
     current_painting = ui.paintings.get(save["equipped_painting"], ui.wall_painting)
-    screen.blit(current_painting, (130, 195))
+    screen.blit(current_painting, (110, 185))
     
 
     # Посетитель ровно на уровне стола (Y = 225)

@@ -111,7 +111,7 @@ class GameUI:
         
         # Картина на стену лавки
         self.wall_painting = pygame.transform.scale(
-            pygame.image.load("assets/pixel-art-64x64_8.png").convert_alpha(), (74, 74)
+            pygame.image.load("assets/pixel-art-64x64_8.png").convert_alpha(), (115, 115)
         )
 
 
@@ -183,7 +183,7 @@ class GameUI:
         for item in settings.SHOP_ITEMS:
             if item["type"] == "painting":
                 img = pygame.image.load(item["file"]).convert_alpha()
-                self.paintings[item["id"]] = pygame.transform.scale(img, (76, 76))
+                self.paintings[item["id"]] = pygame.transform.scale(img, (115, 115))
 
         # Расставляем кнопки главного меню так, чтобы между «Начать» и «Выход» встал «Магазин»
         btn_size = self.img_btn_start.get_size()
